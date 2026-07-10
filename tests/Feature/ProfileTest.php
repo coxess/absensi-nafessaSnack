@@ -77,7 +77,7 @@ class ProfileTest extends TestCase
                 'password' => 'password',
             ]);
 
-        $response->assertNotFound();
+        $response->assertMethodNotAllowed();
 
         $this->assertAuthenticated();
         $this->assertNotNull($user->fresh());
@@ -94,7 +94,7 @@ class ProfileTest extends TestCase
                 'password' => 'wrong-password',
             ]);
 
-        $response->assertNotFound();
+        $response->assertMethodNotAllowed();
 
         $this->assertNotNull($user->fresh());
     }
