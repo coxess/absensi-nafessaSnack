@@ -576,7 +576,211 @@ Deployment dinyatakan berhasil apabila:
 
 ---
 
-# 23. Future Enhancement
+# 23. Production Deployment Guide
+
+Gunakan panduan berikut sebagai checklist operasional deployment Production.
+
+## Production Prerequisites
+
+Server Production wajib tersedia dengan:
+
+- Ubuntu Server 24.04 LTS.
+- Nginx dengan document root mengarah ke `public/`.
+- PHP 8.3+ beserta ekstensi Laravel yang dibutuhkan.
+- Composer.
+- Node.js LTS dan NPM.
+- MySQL 8+.
+- Git.
+- Cron.
+- HTTPS menggunakan Let's Encrypt.
+- Folder `storage/` dan `bootstrap/cache/` dapat ditulis oleh user web server.
+
+## Required Environment Variables
+
+File `.env` Production wajib dikonfigurasi tanpa menyimpan nilai rahasia di repository.
+
+```env
+APP_NAME=
+APP_ENV=production
+APP_KEY=
+APP_DEBUG=false
+APP_URL=https://your-domain.example
+APP_TIMEZONE=Asia/Jakarta
+
+DB_CONNECTION=mysql
+DB_HOST=
+DB_PORT=3306
+DB_DATABASE=
+DB_USERNAME=
+DB_PASSWORD=
+
+CACHE_STORE=
+QUEUE_CONNECTION=
+SESSION_DRIVER=
+LOG_CHANNEL=
+LOG_LEVEL=error
+
+MAIL_MAILER=
+MAIL_HOST=
+MAIL_PORT=
+MAIL_USERNAME=
+MAIL_PASSWORD=
+MAIL_FROM_ADDRESS=
+MAIL_FROM_NAME="${APP_NAME}"
+```
+
+Pastikan `APP_URL` menggunakan `https://` dan `APP_DEBUG=false` sebelum aplikasi dibuka untuk pengguna.
+
+## Build Steps
+
+Jalankan dari root project setelah source code siap.
+
+```bash
+composer install --no-dev --optimize-autoloader
+npm install
+npm run build
+```
+
+Tidak menjalankan instalasi dependency tambahan di luar dependency project.
+
+## Migration Steps
+
+Backup database sebelum migration.
+
+```bash
+php artisan down
+php artisan migrate --force
+```
+
+Seeder hanya dijalankan jika data awal Production memang diperlukan.
+
+```bash
+php artisan db:seed --force
+```
+
+Setelah migration, pastikan data Admin dan Work Schedule tersedia.
+
+## Storage Link
+
+```bash
+php artisan storage:link
+```
+
+Pastikan web server dapat membaca asset publik dan menulis ke `storage/`.
+
+## Cache Commands
+
+Jalankan cache optimization setelah `.env`, dependency, dan migration valid.
+
+```bash
+php artisan optimize
+php artisan config:cache
+php artisan route:cache
+php artisan view:cache
+```
+
+Jika konfigurasi berubah setelah cache dibuat, jalankan:
+
+```bash
+php artisan optimize:clear
+```
+
+Lalu ulangi cache commands.
+
+## Queue And Scheduler Notes
+
+Konfigurasi default dapat menggunakan queue driver sesuai `.env`.
+
+Jika `QUEUE_CONNECTION=database`, pastikan tabel queue tersedia dari migration Laravel dan queue worker aktif bila ada job asynchronous.
+
+Contoh worker Production:
+
+```bash
+php artisan queue:work --tries=3
+```
+
+Scheduler Laravel dijalankan melalui cron server apabila ada scheduled command.
+
+```cron
+* * * * * cd /path/to/project && php artisan schedule:run >> /dev/null 2>&1
+```
+
+Untuk MVP saat ini, aktifkan worker atau scheduler hanya bila deployment environment menggunakan job atau scheduled command.
+
+## HTTPS And Web Server Validation
+
+Pastikan:
+
+- Sertifikat Let's Encrypt aktif.
+- Redirect HTTP ke HTTPS aktif.
+- Nginx document root mengarah ke `public/`.
+- File `.env` tidak dapat diakses dari web.
+- URL rewriting Laravel berjalan.
+
+## Rollback Procedure
+
+Jika deployment gagal:
+
+1. Aktifkan maintenance mode.
+
+```bash
+php artisan down
+```
+
+2. Restore source code dari backup atau release sebelumnya.
+3. Restore database dari backup terakhir.
+4. Restore `storage/` dari backup terakhir jika diperlukan.
+5. Jalankan cache ulang.
+
+```bash
+php artisan optimize:clear
+php artisan optimize
+```
+
+6. Verifikasi aplikasi.
+7. Nonaktifkan maintenance mode.
+
+```bash
+php artisan up
+```
+
+## Post Deployment Verification Checklist
+
+Pastikan seluruh poin berikut lulus:
+
+- Aplikasi dapat diakses melalui HTTPS.
+- `APP_ENV=production`.
+- `APP_DEBUG=false`.
+- Database terkoneksi.
+- Migration berhasil.
+- Admin user tersedia.
+- Work Schedule tersedia.
+- Frontend asset hasil build termuat.
+- Login berhasil menggunakan username.
+- Logout berhasil.
+- Change Password berhasil.
+- Admin Dashboard tampil.
+- Employee Dashboard tampil.
+- CRUD Employee berjalan.
+- Employee search dan filter berjalan.
+- Check In berjalan.
+- Check Out berjalan.
+- Attendance History berjalan.
+- Leave Request berhasil dibuat.
+- Approval Leave Request berjalan.
+- Rejection Leave Request berjalan.
+- Attendance Report tampil.
+- Export PDF berhasil.
+- Export Excel berhasil.
+- Authorization Admin dan Employee berjalan.
+- Application log tidak memiliki Error Critical.
+- PHP error log bersih dari Error Critical.
+- Nginx error log bersih dari Error Critical.
+- Response time utama memenuhi target MVP.
+
+---
+
+# 24. Future Enhancement
 
 - Docker Deployment.
 - CI/CD menggunakan GitHub Actions.
