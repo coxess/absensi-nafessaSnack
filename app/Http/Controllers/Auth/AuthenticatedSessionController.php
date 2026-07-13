@@ -37,8 +37,7 @@ class AuthenticatedSessionController extends Controller
         try {
             $this->authenticationService->login(
                 $request->string('username')->toString(),
-                $request->string('password')->toString(),
-                $request->boolean('remember')
+                $request->string('password')->toString()
             );
         } catch (ValidationException $exception) {
             RateLimiter::hit($request->throttleKey());

@@ -32,6 +32,38 @@ class AuthenticationTest extends TestCase
         $response->assertRedirect('/dashboard');
     }
 
+    public function test_admin_login_ignores_remember_me_without_remember_token_column(): void
+    {
+        $user = User::factory()->admin()->create();
+
+        $response = $this->post('/login', [
+            'username' => $user->username,
+            'password' => 'password',
+            'remember' => 'on',
+        ]);
+
+        $this->assertAuthenticatedAs($user);
+        $response->assertRedirect('/dashboard');
+    }
+
+    public function test_active_employee_login_ignores_remember_me_without_remember_token_column(): void
+    {
+        $user = User::factory()->employee()->create();
+        Employee::factory()->create([
+            'user_id' => $user->id,
+            'status' => 'active',
+        ]);
+
+        $response = $this->post('/login', [
+            'username' => $user->username,
+            'password' => 'password',
+            'remember' => 'on',
+        ]);
+
+        $this->assertAuthenticatedAs($user);
+        $response->assertRedirect('/dashboard');
+    }
+
     public function test_users_can_not_authenticate_with_invalid_password(): void
     {
         $user = User::factory()->create();

@@ -12,7 +12,7 @@ class AuthenticationService
     /**
      * @throws ValidationException
      */
-    public function login(string $username, string $password, bool $remember = false): void
+    public function login(string $username, string $password): void
     {
         $user = User::query()
             ->with('employee')
@@ -31,6 +31,6 @@ class AuthenticationService
             ]);
         }
 
-        Auth::login($user, $remember);
+        Auth::login($user, false);
     }
 }
