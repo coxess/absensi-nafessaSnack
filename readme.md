@@ -1,6 +1,8 @@
 
 # Nafessa Attendance System
 
+[![CI](https://github.com/coxess/absensi-nafessaSnack/actions/workflows/ci.yml/badge.svg)](https://github.com/coxess/absensi-nafessaSnack/actions/workflows/ci.yml)
+
 A web-based employee attendance management system developed for **UMKM Nafessa Snack** using **Laravel 12**, **Blade**, **Tailwind CSS**, and **MySQL**.
 
 The system is designed to simplify attendance management, leave requests, employee administration, and attendance reporting while maintaining a clean, modular, and scalable architecture.
